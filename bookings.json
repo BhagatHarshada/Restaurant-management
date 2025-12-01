@@ -1,6 +1,16 @@
 {
-  "lastId": 3,
+  "lastId": 4,
   "bookings": [
+    {
+      "id": 4,
+      "roomType": "Ocean View Suite",
+      "name": "Test User",
+      "email": "test@example.com",
+      "checkin": "2025-12-10",
+      "checkout": "2025-12-12",
+      "guests": "2",
+      "created_at": "2025-12-01T17:21:10.453Z"
+    },
     {
       "id": 3,
       "roomType": "Executive Suite",
@@ -31,5 +41,30 @@
       "guests": "2",
       "created_at": "2025-10-13T15:12:31.313Z"
     }
-  ]
+  ],
+  "contacts": [
+    {
+      "id": 1,
+      "name": "Test Contact Person",
+      "email": "contact@example.com",
+      "phone": "+911234567890",
+      "subject": "Inquiry about group booking",
+      "message": "We are interested in booking 10 rooms for our corporate retreat.",
+      "status": "new",
+      "created_at": "2025-12-01T17:21:28.687Z"
+    }
+  ],
+  "lastContactId": 1,
+  "feedback": [
+    {
+      "id": 1,
+      "guestName": "Feedback Test Guest",
+      "email": "feedback@example.com",
+      "roomType": "Ocean View Suite",
+      "rating": 5,
+      "feedbackText": "Exceptional experience! The staff was courteous and the amenities were top-notch. Would definitely recommend Paradise Resort to friends and family.",
+      "created_at": "2025-12-01T17:21:37.365Z"
+    }
+  ],
+  "lastFeedbackId": 1
 }

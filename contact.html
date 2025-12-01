@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Us | Paradise Resort</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap"
+      rel="stylesheet">
+  </head>
+  <body>
+    <!-- ===== HEADER ===== -->
+    <header>
+      <nav class="navbar">
+        <div class="logo">🌴 Paradise Resort</div>
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="rooms.html">Rooms</a></li>
+          <li><a href="amenities.html">Amenities</a></li>
+          <li><a href="events.html">Events</a></li>
+          <li><a href="feedback.html">Feedback</a></li>
+          <li><a href="contact.html" class="active">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <!-- ===== CONTACT HERO ===== -->
+    <section class="contact-hero">
+      <div class="contact-hero-content">
+        <h1>Get In Touch</h1>
+        <p>We're here to help! Send us a message and we'll respond as
+          soon as possible.</p>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT INFORMATION ===== -->
+    <section class="contact-info-section">
+      <div class="contact-info-container">
+        <div class="info-card">
+          <h3>📍 Address</h3>
+          <p>Paradise Resort<br>Beach Road, Goa<br>India - 403001</p>
+        </div>
+        <div class="info-card">
+          <h3>📞 Phone</h3>
+          <p>+91 80800 XXXXX<br>+91 80800 XXXXX<br>24/7 Support</p>
+        </div>
+        <div class="info-card">
+          <h3>📧 Email</h3>
+          <p>info@paradiseresort.com<br>support@paradiseresort.com<br>reservations@paradiseresort.com</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT FORM ===== -->
+    <section class="contact-form-section">
+      <div class="contact-form-container">
+        <h2>Send Us A Message</h2>
+        <form id="contactForm" class="contact-form">
+          <div class="form-group">
+            <label for="contactName">Full Name *</label>
+            <input type="text" id="contactName" name="name" required
+              placeholder="Your Full Name">
+          </div>
+
+          <div class="form-group">
+            <label for="contactEmail">Email Address *</label>
+            <input type="email" id="contactEmail" name="email"
+              required placeholder="your.email@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="contactPhone">Phone Number</label>
+            <input type="tel" id="contactPhone" name="phone"
+              placeholder="+91 XXXXX XXXXX">
+          </div>
+
+          <div class="form-group">
+            <label for="contactSubject">Subject *</label>
+            <input type="text" id="contactSubject" name="subject"
+              required placeholder="What is this about?">
+          </div>
+
+          <div class="form-group">
+            <label for="contactMessage">Message *</label>
+            <textarea id="contactMessage" name="message" rows="6"
+              required
+              placeholder="Please share your message here..."></textarea>
+          </div>
+
+          <button type="submit" class="btn">Send Message</button>
+        </form>
+
+        <div id="contactConfirmation" class="confirmation" role="status"
+          aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+      <p>&copy; 2025 Paradise Resort | All Rights Reserved | Designed by
+        Harshada 🌊</p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const contactForm = document.getElementById('contactForm');
+      const confirmationEl = document.getElementById('contactConfirmation');
+
+      contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = new FormData(contactForm);
+        const payload = {
+          name: form.get('name'),
+          email: form.get('email'),
+          phone: form.get('phone'),
+          subject: form.get('subject'),
+          message: form.get('message')
+        };
+
+        try {
+          clearFieldErrors(contactForm);
+
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const json = await res.json();
+
+          if (!res.ok) {
+            if (json && json.errors) {
+              showFieldErrors(json.errors);
+              focusFirstError(json.errors);
+              return;
+            }
+            throw new Error(json.error || 'Server error');
+          }
+
+          showConfirmation(`Thank you! Your message has been sent successfully. We'll get back to you soon at ${payload.email}.`);
+          contactForm.reset();
+        } catch (err) {
+          console.error(err);
+          showConfirmation('Sorry, we could not send your message. Please try again later.', true);
+        }
+      });
+
+      function clearFieldErrors(formEl) {
+        formEl.querySelectorAll('.field-error').forEach(el => el.remove());
+        formEl.querySelectorAll('.error').forEach(inp => inp.classList.remove('error'));
+      }
+
+      function showFieldErrors(errors) {
+        for (const [field, msg] of Object.entries(errors)) {
+          const input = contactForm.querySelector(`[name="${field}"]`);
+          if (input) {
+            input.classList.add('error');
+            const err = document.createElement('div');
+            err.className = 'field-error';
+            err.textContent = msg;
+            input.insertAdjacentElement('afterend', err);
+          }
+        }
+      }
+
+      function focusFirstError(errors) {
+        for (const field of Object.keys(errors)) {
+          const input = contactForm.querySelector(`[name="${field}"]`);
+          if (input) { input.focus(); break; }
+        }
+      }
+
+      function showConfirmation(message, isError = false) {
+        confirmationEl.textContent = message;
+        confirmationEl.style.background = isError ? '#b00020' : '#06a77d';
+        confirmationEl.classList.add('show');
+        setTimeout(() => confirmationEl.classList.remove('show'), 6000);
+      }
+    });
+  </script>
+  </body>
+</html>

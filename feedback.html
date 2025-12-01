@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback | Paradise Resort</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="logo">🌴 Paradise Resort</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Rooms</a></li>
+        <li><a href="amenities.html">Amenities</a></li>
+        <li><a href="events.html">Events</a></li>
+        <li><a href="feedback.html" class="active">Feedback</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="page-header" style="background: linear-gradient(135deg, #0a9396, #005f73); min-height: 300px; display: flex; align-items: center; justify-content: center; color: white; text-align: center;">
+    <div>
+      <h1>Guest Feedback</h1>
+      <p>We value your opinions and experiences. Your feedback helps us improve!</p>
+    </div>
+  </section>
+
+  <section class="feedback-form-section">
+    <div class="feedback-form-container">
+      <h2>Share Your Experience</h2>
+      <form id="feedbackForm" class="feedback-form">
+        <div class="form-group">
+          <label for="feedbackName">Guest Name *</label>
+          <input type="text" id="feedbackName" name="guestName" required placeholder="Enter your name">
+        </div>
+
+        <div class="form-group">
+          <label for="feedbackEmail">Email Address *</label>
+          <input type="email" id="feedbackEmail" name="email" required placeholder="Enter your email">
+        </div>
+
+        <div class="form-group">
+          <label for="feedbackRoom">Room Type (Optional)</label>
+          <select id="feedbackRoom" name="roomType">
+            <option value="">Select a room type...</option>
+            <option value="Ocean View Suite">Ocean View Suite</option>
+            <option value="Deluxe Garden Room">Deluxe Garden Room</option>
+            <option value="Beachfront Villa">Beachfront Villa</option>
+            <option value="Standard Room">Standard Room</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="feedbackRating">Rating *</label>
+          <select id="feedbackRating" name="rating" required>
+            <option value="">Select your rating...</option>
+            <option value="5">⭐⭐⭐⭐⭐ Excellent (5)</option>
+            <option value="4">⭐⭐⭐⭐ Very Good (4)</option>
+            <option value="3">⭐⭐⭐ Good (3)</option>
+            <option value="2">⭐⭐ Average (2)</option>
+            <option value="1">⭐ Poor (1)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="feedbackText">Your Feedback *</label>
+          <textarea id="feedbackText" name="feedbackText" rows="6" required placeholder="Write your feedback here... (minimum 10 characters)"></textarea>
+        </div>
+
+        <button type="submit" class="btn">Submit Feedback</button>
+      </form>
+
+      <div id="feedbackConfirmation" class="confirmation" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Paradise Resort | All Rights Reserved | Designed by You 🌊</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const feedbackForm = document.getElementById('feedbackForm');
+      const confirmationEl = document.getElementById('feedbackConfirmation');
+
+      feedbackForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = new FormData(feedbackForm);
+        const payload = {
+          guestName: form.get('guestName'),
+          email: form.get('email'),
+          roomType: form.get('roomType'),
+          rating: parseInt(form.get('rating')),
+          feedbackText: form.get('feedbackText')
+        };
+
+        try {
+          clearFieldErrors(feedbackForm);
+
+          const res = await fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const json = await res.json();
+
+          if (!res.ok) {
+            if (json && json.errors) {
+              showFieldErrors(json.errors);
+              focusFirstError(json.errors);
+              return;
+            }
+            throw new Error(json.error || 'Server error');
+          }
+
+          showConfirmation('Thank you for your feedback! We appreciate your input and will use it to improve our services.');
+          feedbackForm.reset();
+        } catch (err) {
+          console.error(err);
+          showConfirmation('Sorry, we could not submit your feedback. Please try again later.', true);
+        }
+      });
+
+      function clearFieldErrors(formEl) {
+        formEl.querySelectorAll('.field-error').forEach(el => el.remove());
+        formEl.querySelectorAll('.error').forEach(inp => inp.classList.remove('error'));
+      }
+
+      function showFieldErrors(errors) {
+        for (const [field, msg] of Object.entries(errors)) {
+          const input = feedbackForm.querySelector(`[name="${field}"]`);
+          if (input) {
+            input.classList.add('error');
+            const err = document.createElement('div');
+            err.className = 'field-error';
+            err.textContent = msg;
+            input.insertAdjacentElement('afterend', err);
+          }
+        }
+      }
+
+      function focusFirstError(errors) {
+        for (const field of Object.keys(errors)) {
+          const input = feedbackForm.querySelector(`[name="${field}"]`);
+          if (input) { input.focus(); break; }
+        }
+      }
+
+      function showConfirmation(message, isError = false) {
+        confirmationEl.textContent = message;
+        confirmationEl.style.background = isError ? '#b00020' : '#06a77d';
+        confirmationEl.classList.add('show');
+        setTimeout(() => confirmationEl.classList.remove('show'), 6000);
+      }
+    });
+  </script>
+</body>
+</html>

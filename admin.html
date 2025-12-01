@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | Paradise Resort</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    .admin-container {
+      min-height: 100vh;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    .admin-header {
+      background: linear-gradient(135deg, #0a9396, #005f73);
+      color: white;
+      padding: 30px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .admin-tabs button {
+      background: #fff;
+      border: 2px solid #ddd;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .admin-tabs button.active {
+      background: #0a9396;
+      color: white;
+      border-color: #0a9396;
+    }
+
+    .admin-tabs button:hover {
+      border-color: #0a9396;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .data-table {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      background: #0a9396;
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #eee;
+    }
+
+    tr:hover {
+      background: #f9f9f9;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-new {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+
+    .status-processed {
+      background: #e8f5e9;
+      color: #388e3c;
+    }
+
+    .rating-stars {
+      color: #ffc107;
+      font-size: 1.1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+
+    .empty-state h3 {
+      margin-bottom: 10px;
+      color: #666;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #0a9396;
+    }
+
+    .stat-label {
+      color: #666;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    .truncate {
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">🌴 Paradise Resort - Admin</div>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="rooms.html">Rooms</a></li>
+        <li><a href="admin.html" class="active">Admin Panel</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="admin-container">
+    <div class="admin-header">
+      <h1>🏨 Admin Dashboard</h1>
+      <p>Manage bookings, contacts, and feedback</p>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="active" onclick="showTab('bookings')">📅 Bookings</button>
+      <button onclick="showTab('contacts')">📧 Contacts</button>
+      <button onclick="showTab('feedback')">⭐ Feedback</button>
+    </div>
+
+    <!-- Bookings Tab -->
+    <div id="bookings" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="bookingCount">0</div>
+          <div class="stat-label">Total Bookings</div>
+        </div>
+      </div>
+      <div class="data-table" id="bookingTable"></div>
+    </div>
+
+    <!-- Contacts Tab -->
+    <div id="contacts" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="contactCount">0</div>
+          <div class="stat-label">Total Contacts</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="newContactCount">0</div>
+          <div class="stat-label">New Messages</div>
+        </div>
+      </div>
+      <div class="data-table" id="contactTable"></div>
+    </div>
+
+    <!-- Feedback Tab -->
+    <div id="feedback" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="feedbackCount">0</div>
+          <div class="stat-label">Total Feedback</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="avgRating">0</div>
+          <div class="stat-label">Average Rating</div>
+        </div>
+      </div>
+      <div class="data-table" id="feedbackTable"></div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(tabName) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      // Remove active from all buttons
+      document.querySelectorAll('.admin-tabs button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      // Show selected tab
+      document.getElementById(tabName).classList.add('active');
+      // Add active to clicked button
+      event.target.classList.add('active');
+
+      // Load data
+      if (tabName === 'bookings') loadBookings();
+      else if (tabName === 'contacts') loadContacts();
+      else if (tabName === 'feedback') loadFeedback();
+    }
+
+    async function loadBookings() {
+      try {
+        const res = await fetch('/api/bookings');
+        const data = await res.json();
+        const bookings = data.bookings || [];
+
+        document.getElementById('bookingCount').textContent = bookings.length;
+
+        if (bookings.length === 0) {
+          document.getElementById('bookingTable').innerHTML = '<div class="empty-state"><h3>No bookings yet</h3><p>Bookings will appear here</p></div>';
+          return;
+        }
+
+        let html = `
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Room Type</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+                <th>Guests</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        bookings.forEach(booking => {
+          const date = new Date(booking.created_at).toLocaleDateString();
+          html += `
+            <tr>
+              <td>${booking.id}</td>
+              <td>${booking.name}</td>
+              <td class="truncate">${booking.email}</td>
+              <td>${booking.roomType}</td>
+              <td>${booking.checkin}</td>
+              <td>${booking.checkout}</td>
+              <td>${booking.guests || '-'}</td>
+              <td>${date}</td>
+            </tr>
+          `;
+        });
+
+        html += '</tbody></table>';
+        document.getElementById('bookingTable').innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        document.getElementById('bookingTable').innerHTML = '<div class="empty-state"><h3>Error loading bookings</h3></div>';
+      }
+    }
+
+    async function loadContacts() {
+      try {
+        const res = await fetch('/api/contact');
+        const data = await res.json();
+        const contacts = data.contacts || [];
+
+        document.getElementById('contactCount').textContent = contacts.length;
+        const newCount = contacts.filter(c => c.status === 'new').length;
+        document.getElementById('newContactCount').textContent = newCount;
+
+        if (contacts.length === 0) {
+          document.getElementById('contactTable').innerHTML = '<div class="empty-state"><h3>No contacts yet</h3><p>Contact messages will appear here</p></div>';
+          return;
+        }
+
+        let html = `
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        contacts.forEach(contact => {
+          const date = new Date(contact.created_at).toLocaleDateString();
+          const statusBadge = contact.status === 'new' ? 
+            '<span class="status-badge status-new">New</span>' : 
+            '<span class="status-badge status-processed">Processed</span>';
+          html += `
+            <tr title="${contact.message}">
+              <td>${contact.id}</td>
+              <td>${contact.name}</td>
+              <td class="truncate">${contact.email}</td>
+              <td>${contact.phone || '-'}</td>
+              <td class="truncate">${contact.subject}</td>
+              <td>${statusBadge}</td>
+              <td>${date}</td>
+            </tr>
+          `;
+        });
+
+        html += '</tbody></table>';
+        document.getElementById('contactTable').innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        document.getElementById('contactTable').innerHTML = '<div class="empty-state"><h3>Error loading contacts</h3></div>';
+      }
+    }
+
+    async function loadFeedback() {
+      try {
+        const res = await fetch('/api/feedback');
+        const data = await res.json();
+        const feedbacks = data.feedback || [];
+
+        document.getElementById('feedbackCount').textContent = feedbacks.length;
+        
+        if (feedbacks.length === 0) {
+          document.getElementById('avgRating').textContent = '0';
+          document.getElementById('feedbackTable').innerHTML = '<div class="empty-state"><h3>No feedback yet</h3><p>Guest feedback will appear here</p></div>';
+          return;
+        }
+
+        const avgRating = (feedbacks.reduce((sum, f) => sum + (f.rating || 0), 0) / feedbacks.length).toFixed(1);
+        document.getElementById('avgRating').textContent = avgRating;
+
+        let html = `
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Guest Name</th>
+                <th>Email</th>
+                <th>Room Type</th>
+                <th>Rating</th>
+                <th>Feedback</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        feedbacks.forEach(feedback => {
+          const date = new Date(feedback.created_at).toLocaleDateString();
+          const stars = '⭐'.repeat(feedback.rating);
+          html += `
+            <tr title="${feedback.feedbackText}">
+              <td>${feedback.id}</td>
+              <td>${feedback.guestName}</td>
+              <td class="truncate">${feedback.email}</td>
+              <td>${feedback.roomType || '-'}</td>
+              <td><span class="rating-stars">${stars}</span> (${feedback.rating}/5)</td>
+              <td class="truncate">${feedback.feedbackText}</td>
+              <td>${date}</td>
+            </tr>
+          `;
+        });
+
+        html += '</tbody></table>';
+        document.getElementById('feedbackTable').innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        document.getElementById('feedbackTable').innerHTML = '<div class="empty-state"><h3>Error loading feedback</h3></div>';
+      }
+    }
+
+    // Load initial data
+    window.addEventListener('DOMContentLoaded', () => {
+      loadBookings();
+    });
+  </script>
+</body>
+</html>
